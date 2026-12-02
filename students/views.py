@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -8,12 +7,10 @@ from .forms import StudentForm, TeacherForm
 from .models import Student, Teacher
 
 
-@login_required
 def home(request):
     return redirect("student_list")
 
 
-@login_required
 def about(request):
     return redirect("student_list")
 
@@ -52,12 +49,10 @@ def _list(request, model, kind):
     })
 
 
-@login_required
 def student_list(request):
     return _list(request, Student, "student")
 
 
-@login_required
 def teacher_list(request):
     return _list(request, Teacher, "teacher")
 
@@ -71,12 +66,10 @@ def _detail(request, model, kind, record_id):
     })
 
 
-@login_required
 def student_detail(request, record_id):
     return _detail(request, Student, "student", record_id)
 
 
-@login_required
 def teacher_detail(request, record_id):
     return _detail(request, Teacher, "teacher", record_id)
 
@@ -100,22 +93,18 @@ def _form_view(request, model, form_class, kind, action, record_id=None):
     })
 
 
-@login_required
 def student_create(request):
     return _form_view(request, Student, StudentForm, "student", "create")
 
 
-@login_required
 def student_update(request, record_id):
     return _form_view(request, Student, StudentForm, "student", "update", record_id)
 
 
-@login_required
 def teacher_create(request):
     return _form_view(request, Teacher, TeacherForm, "teacher", "create")
 
 
-@login_required
 def teacher_update(request, record_id):
     return _form_view(request, Teacher, TeacherForm, "teacher", "update", record_id)
 
@@ -130,11 +119,9 @@ def _delete(request, model, kind, record_id):
     return render(request, "students/record_confirm_delete.html", {"record": record, "kind": kind})
 
 
-@login_required
 def student_delete(request, record_id):
     return _delete(request, Student, "student", record_id)
 
 
-@login_required
 def teacher_delete(request, record_id):
     return _delete(request, Teacher, "teacher", record_id)

@@ -9,6 +9,8 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
+      - key: DATABASE_URL_MIGRATIONS
+        sync: false
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: DEBUG

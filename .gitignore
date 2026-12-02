@@ -1,7 +1,10 @@
 # Local environment and secrets
 .env
+.env.local
+.env.*.local
 .venv/
 venv/
+node_modules/
 
 # Python artifacts
 __pycache__/
@@ -19,3 +22,4 @@ staticfiles/
 .idea/
 Thumbs.db
 .DS_Store
+.neon

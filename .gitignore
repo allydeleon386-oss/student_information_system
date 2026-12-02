@@ -1,0 +1,21 @@
+# Local environment and secrets
+.env
+.venv/
+venv/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+
+# Local databases and generated files
+db.sqlite3
+*.sqlite3
+*.log
+media/
+staticfiles/
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

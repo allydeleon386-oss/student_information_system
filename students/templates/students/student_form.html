@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} - Student Information</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:42px 20px;background:radial-gradient(ellipse at 10% 5%,#f1eafd 0,transparent 38%),linear-gradient(135deg,#faf8ff,#f1eafd);color:#342b45;font:15px/1.5 "Segoe UI",Arial,sans-serif}.card{width:min(680px,100%);margin:20px auto;padding:34px;border:1px solid #fff;border-radius:24px;background:#ffffffed;box-shadow:0 24px 65px #66508017}.back{color:#7359a4;text-decoration:none;font-weight:650}.eyebrow{margin:28px 0 5px;color:#8064bd;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}h1{margin:0;font-size:28px;letter-spacing:-.03em}.intro{margin:7px 0 24px;color:#837990}.field{margin:0 0 17px}.field label{display:block;margin-bottom:6px;color:#665b74;font-size:13px;font-weight:650}.field input,.field select{width:100%;height:44px;padding:0 13px;border:1px solid #e8e1f0;border-radius:11px;outline:none;color:#342b45;background:#fff;font:inherit}.field input:focus,.field select:focus{border-color:#a991d1;box-shadow:0 0 0 3px #a991d124}.location-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:18px;border:1px solid #eee8f5;border-radius:16px;background:#fbf9fe}.location-title{margin:0 0 12px;color:#493d58;font-size:14px;font-weight:700}.location-help{margin:-7px 0 14px;color:#837990;font-size:12px}.location-status{min-height:18px;margin:-5px 0 12px;color:#8064bd;font-size:12px}.errorlist{margin:5px 0;padding-left:18px;color:#a3475d;font-size:12px}.buttons{display:flex;gap:10px;margin-top:25px}.save{padding:11px 17px;border:0;border-radius:11px;background:linear-gradient(145deg,#9679ca,#7657b1);color:#fff;font:inherit;font-weight:700;cursor:pointer}.cancel{display:inline-flex;align-items:center;padding:10px 15px;border:1px solid #e8e0f2;border-radius:11px;color:#7055a2;text-decoration:none;font-weight:650}.address-error{display:none;margin:0 0 12px;color:#a3475d;font-size:12px}@media(max-width:560px){.card{padding:24px}.location-grid{grid-template-columns:1fr;padding:14px}}
+  </style>
+</head>
+<body>
+<main class="card">
+  <a class="back" href="{% url 'student_list' %}">← Back to student list</a>
+  <p class="eyebrow">Student record</p><h1>{{ title }}</h1><p class="intro">Enter the student details below.</p>
+  <form method="post" id="student-form" novalidate>
+    {% csrf_token %}{{ form.non_field_errors }}
+    {% for field in form %}{% if field.name != "address" %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}
+    <section class="location-grid" aria-labelledby="location-title">
+      <div style="grid-column:1/-1"><h2 class="location-title" id="location-title">Address</h2><p class="location-help">Choose the location from the official Philippine geographic list.</p><div class="location-status" id="location-status" role="status" aria-live="polite">Loading regions…</div><div class="address-error" id="address-error">Please complete Region, Province, City/Municipality, and Barangay.</div>{% if form.address.errors %}<div class="address-error" style="display:block">{{ form.address.errors }}</div>{% endif %}</div>
+      {{ form.address }}
+      <div class="field"><label for="region">Region</label><select id="region" {% if not student %}required{% endif %}><option value="">Select region</option></select></div>
+      <div class="field"><label for="province">Province</label><select id="province" disabled><option value="">Select province</option></select></div>
+      <div class="field"><label for="city">City / Municipality</label><select id="city" disabled><option value="">Select city or municipality</option></select></div>
+      <div class="field"><label for="barangay">Barangay</label><select id="barangay" disabled><option value="">Select barangay</option></select></div>
+      <div class="field" style="grid-column:1/-1"><label for="street">House / Building / Street</label><input id="street" type="text" placeholder="House no., building, street, subdivision" autocomplete="street-address"></div>
+    </section>
+    <div class="buttons"><button class="save" type="submit">{{ button_label }}</button><a class="cancel" href="{% url 'student_list' %}">Cancel</a></div>
+  </form>
+</main>
+<script>
+(() => {
+  const api = 'https://psgc.cloud/api/v2';
+  const form = document.getElementById('student-form');
+  const address = document.getElementById('id_address');
+  const region = document.getElementById('region');
+  const province = document.getElementById('province');
+  const city = document.getElementById('city');
+  const barangay = document.getElementById('barangay');
+  const status = document.getElementById('location-status');
+  const error = document.getElementById('address-error');
+
+  async function getItems(path) {
+    const response = await fetch(`${api}/${path}`);
+    if (!response.ok) throw new Error('Location list could not be loaded.');
+    const payload = await response.json();
+    return Array.isArray(payload) ? payload : payload.data;
+  }
+
+  function fill(select, items, placeholder) {
+    select.replaceChildren(new Option(placeholder, ''));
+    for (const item of items) select.add(new Option(item.name, item.code));
+    select.disabled = items.length === 0;
+  }
+
+  function chosenName(select) { return select.selectedOptions[0]?.text || ''; }
+  function saveAddress() {
+    if (!region.value || !city.value || !barangay.value) return;
+    const parts = [document.getElementById('street').value.trim(), chosenName(barangay), chosenName(city), province.value ? chosenName(province) : '', chosenName(region)].filter(Boolean);
+    address.value = parts.join(', ');
+  }
+
+  async function loadRegions() {
+    try {
+      const items = await getItems('regions');
+      fill(region, items, 'Select region');
+      status.textContent = items.length ? '' : 'No regions found.';
+    } catch (_) {
+      status.textContent = 'Could not load locations. Check your internet connection and reload this page.';
+    }
+  }
+
+  region.addEventListener('change', async () => {
+    fill(province, [], 'Select province'); fill(city, [], 'Select city or municipality'); fill(barangay, [], 'Select barangay');
+    if (!region.value) return;
+    status.textContent = 'Loading provinces…';
+    try {
+      const provinces = await getItems(`regions/${encodeURIComponent(region.value)}/provinces`);
+      if (provinces.length) {
+        fill(province, provinces, 'Select province'); province.disabled = false; province.required = true;
+        status.textContent = '';
+      } else {
+        fill(province, [], 'Not applicable for this region'); province.disabled = true; province.required = false;
+        status.textContent = 'Loading cities and municipalities…';
+        const cities = await getItems(`regions/${encodeURIComponent(region.value)}/cities-municipalities`);
+        fill(city, cities, 'Select city or municipality'); city.disabled = false; city.required = true;
+        status.textContent = '';
+      }
+      saveAddress();
+    } catch (_) { status.textContent = 'Could not load provinces. Please try selecting the region again.'; }
+  });
+
+  province.addEventListener('change', async () => {
+    fill(city, [], 'Select city or municipality'); fill(barangay, [], 'Select barangay');
+    if (!province.value) return;
+    status.textContent = 'Loading cities and municipalities…';
+    try {
+      fill(city, await getItems(`provinces/${encodeURIComponent(province.value)}/cities-municipalities`), 'Select city or municipality');
+      city.required = true; status.textContent = '';
+    } catch (_) { status.textContent = 'Could not load cities. Please try selecting the province again.'; }
+  });
+
+  city.addEventListener('change', async () => {
+    fill(barangay, [], 'Select barangay');
+    if (!city.value) return;
+    status.textContent = 'Loading barangays…';
+    try {
+      fill(barangay, await getItems(`cities-municipalities/${encodeURIComponent(city.value)}/barangays`), 'Select barangay');
+      barangay.required = true; status.textContent = '';
+    } catch (_) { status.textContent = 'Could not load barangays. Please try selecting the city again.'; }
+  });
+
+  for (const select of [region, province, city, barangay]) select.addEventListener('change', saveAddress);
+  document.getElementById('street').addEventListener('input', saveAddress);
+  form.addEventListener('submit', event => {
+    error.style.display = 'none';
+    saveAddress();
+    if (region.value && (!city.value || !barangay.value || (province.required && !province.value))) {
+      event.preventDefault(); error.style.display = 'block';
+    } else if (!region.value && !address.value) {
+      event.preventDefault(); error.style.display = 'block';
+    }
+  });
+
+  loadRegions();
+})();
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@
 <body>
 <main class="card">
   <a class="back" href="{% url 'student_list' %}">← Back to student list</a>
-  <p class="eyebrow">Student record</p><h1>{{ title }}</h1><p class="intro">Enter the student details below.</p>
+  <p class="eyebrow"> AMD Student record</p><h1>{{ title }}</h1><p class="intro">Enter the student details below.</p>
   <form method="post" id="student-form" novalidate>
     {% csrf_token %}{{ form.non_field_errors }}
     {% for field in form %}{% if field.name != "address" %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}

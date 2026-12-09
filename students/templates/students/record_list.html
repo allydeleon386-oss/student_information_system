@@ -66,7 +66,7 @@ table{border-spacing:0 13px}.student-table td{height:94px;padding:15px 17px}.stu
 .hero>.button{font-size:16px;min-height:46px;padding:10px 17px;border-radius:11px}
 </style></head>
 <body><div class="layout">
-<aside class="sidebar"><div class="brand"><span class="brand-mark">C</span><div><strong>Campus records</strong><small>Information system</small></div></div>
+<aside class="sidebar"><div class="brand"><span class="brand-mark">C</span><div><strong>AMD Campus records</strong><small>Information system</small></div></div>
 <nav class="nav" aria-label="Main navigation"><a data-short="S" class="{% if kind == 'student' %}active{% endif %}" href="{% url 'student_list' %}"><span>Students</span><span class="count">{{ student_count }}</span></a><a data-short="T" class="{% if kind == 'teacher' %}active{% endif %}" href="{% url 'teacher_list' %}"><span>Teachers</span><span class="count">{{ teacher_count }}</span></a></nav>
 <div class="side-summary"><strong>{{ student_count }} students</strong>across {{ course_count }} courses</div></aside>
 <main class="main"><div class="content"><header class="hero"><div><h1>{{ kind|title }} AMD records</h1><p class="intro">Browse, search, and manage {{ kind }} information.</p></div><a class="button" href="{% url kind|add:'_create' %}">+ add {{ kind }}</a></header>
